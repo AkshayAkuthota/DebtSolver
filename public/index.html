@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DebtSolver | Smart Debt Settlement</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="brand">
+      <img src="assets/logo.jpg" alt="DebtSolver logo">
+      <div><strong>DebtSolver</strong><small>Settle together. Simplify payments.</small></div>
+    </div>
+    <span class="status-pill"><i class="fa-solid fa-shield-halved"></i> Client calculations · Secure AI key on server</span>
+  </nav>
+
+  <main class="page-wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">SMART GROUP DEBT SETTLEMENT</p>
+        <h1>Make every settlement <span>simpler.</span></h1>
+        <p class="hero-copy">Enter who paid whom, calculate each person's net balance, and find a simpler set of payments.</p>
+      </div>
+      <div class="hero-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+    </section>
+
+    <section class="summary-grid" id="summaryCards">
+      <article class="summary-card"><span>People</span><strong id="peopleStat">—</strong><small>In this settlement</small></article>
+      <article class="summary-card"><span>Original payments</span><strong id="originalStat">—</strong><small>Transactions entered</small></article>
+      <article class="summary-card"><span>Optimized payments</span><strong id="optimizedStat">—</strong><small>After settlement</small></article>
+      <article class="summary-card"><span>Total amount</span><strong id="totalStat">—</strong><small>Value being settled</small></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">STEP 01</p><h2>Set up your group</h2></div>
+        <span class="step-icon"><i class="fa-solid fa-users"></i></span>
+      </div>
+      <div class="input-row">
+        <label for="numPersons">Number of persons</label>
+        <input type="number" id="numPersons" class="form-control" min="1" max="100" placeholder="e.g. 4">
+        <button class="btn btn-primary" id="createPersons"><i class="fa-solid fa-plus"></i> Create persons</button>
+      </div>
+      <p class="hint">Person IDs are numbered from 1 to the number you enter.</p>
+    </section>
+
+    <section class="panel" id="transactionPanel" hidden>
+      <div class="section-heading">
+        <div><p class="eyebrow">STEP 02</p><h2>Add transactions</h2><p class="subheading">Record who owes whom. For example, if Person 1 paid ₹500 for Person 2, enter 1 as From and 2 as To only if Person 1 is owed ₹500 by Person 2. See the note below.</p></div>
+        <span class="step-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></span>
+      </div>
+      <div class="alert alert-info small">
+        <strong>Input meaning:</strong> "From" is the person who must pay; "To" is the person who must receive. Enter the original debt direction.
+      </div>
+      <div class="transaction-form">
+        <div><label for="fromPerson">From (payer ID)</label><input type="number" id="fromPerson" class="form-control" min="1" placeholder="e.g. 1"></div>
+        <div><label for="toPerson">To (receiver ID)</label><input type="number" id="toPerson" class="form-control" min="1" placeholder="e.g. 2"></div>
+        <div><label for="amount">Amount (₹)</label><input type="number" id="amount" class="form-control" min="0.01" step="0.01" placeholder="e.g. 500"></div>
+        <button class="btn btn-success" id="addTransaction"><i class="fa-solid fa-plus"></i> Add</button>
+      </div>
+      <div class="table-responsive mt-4">
+        <table class="table align-middle" id="transactionsTable">
+          <thead><tr><th>From</th><th>To</th><th>Amount</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-outline-primary" id="generateGraph"><i class="fa-solid fa-diagram-project"></i> Generate original graph</button>
+        <button class="btn btn-primary" id="solve"><i class="fa-solid fa-wand-magic-sparkles"></i> Optimize settlement</button>
+        <button class="btn btn-outline-secondary" id="reset"><i class="fa-solid fa-rotate"></i> New problem</button>
+      </div>
+    </section>
+
+    <section class="panel" id="resultsPanel" hidden>
+      <div class="section-heading"><div><p class="eyebrow">STEP 03</p><h2>Settlement visualization</h2></div></div>
+      <div class="graph-grid">
+        <div class="graph-card"><h3>Original transactions</h3><div id="mynetwork" class="network"></div></div>
+        <div class="graph-card"><h3>Optimized transactions</h3><div id="mynetwork2" class="network"></div></div>
+      </div>
+      <div class="result-details">
+        <div><h3>Net balances</h3><div id="balancesList" class="balances-list"></div></div>
+        <div><h3>Optimized payment plan</h3><div class="table-responsive"><table class="table"><thead><tr><th>Payer</th><th>Receiver</th><th>Amount</th></tr></thead><tbody id="optimizedTable"></tbody></table></div></div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-outline-primary" id="saveHistory"><i class="fa-solid fa-floppy-disk"></i> Save to history</button>
+        <button class="btn btn-outline-primary" id="downloadReport"><i class="fa-solid fa-download"></i> Download report</button>
+        <button class="btn btn-outline-secondary" id="askAI"><i class="fa-solid fa-sparkles"></i> Explain with AI</button>
+      </div>
+      <div class="ai-panel" id="aiPanel">
+        <div class="ai-title"><i class="fa-solid fa-wand-magic-sparkles"></i><div><strong>DebtSolver AI Assistant</strong><small>AI explanations are based on your calculated results.</small></div></div>
+        <textarea id="aiQuestion" class="form-control" rows="2" placeholder="Ask: Why does Person 2 pay Person 3?"></textarea>
+        <div id="aiAnswer" class="ai-answer" aria-live="polite">Your AI explanation will appear here.</div>
+      </div>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="section-heading"><div><p class="eyebrow">YOUR RECORDS</p><h2>Recent settlement history</h2></div><button class="btn btn-sm btn-outline-primary" id="refreshHistory">Refresh</button></div>
+      <div id="historyList" class="history-list"><p class="hint">History requires a configured PostgreSQL database.</p></div>
+    </section>
+    <footer>DebtSolver · Your settlement amounts are calculated by the app's deterministic algorithm. AI only explains the results.</footer>
+  </main>
+</body>
+</html>
